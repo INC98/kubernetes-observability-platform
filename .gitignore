@@ -1,0 +1,39 @@
+# ==========================================
+# Kubernetes Observability Platform
+# ==========================================
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Sensitive files
+*secret*.yaml
+*secret*.yml
+*credentials*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+
+# Helm temporary files
+*.tgz
+charts/
+.cache/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.pyc

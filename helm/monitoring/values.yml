@@ -1,0 +1,71 @@
+grafana:
+  enabled: true
+
+  service:
+    type: ClusterIP
+
+  persistence:
+    enabled: false
+
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 100m
+      limits:
+        memory: 1Gi
+        cpu: 500m
+
+
+alertmanager:
+  enabled: true
+
+  alertmanagerSpec:
+    secrets:
+      - alertmanager-smtp
+
+    resources:
+      requests:
+        memory: 64Mi
+        cpu: 50m
+      limits:
+        memory: 256Mi
+        cpu: 200m
+
+  config:
+    global:
+      resolve_timeout: 5m
+
+      smtp_smarthost: 'smtp.gmail.com:587'
+      smtp_from: 'nachocastronuovo@gmail.com'
+      smtp_auth_username: 'nachocastronuovo@gmail.com'
+      smtp_auth_password_file: '/etc/alertmanager/secrets/alertmanager-smtp/smtp-password'
+      smtp_require_tls: true
+
+    route:
+      receiver: 'null'
+
+      group_by:
+        - alertname
+        - namespace
+
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+
+      routes:
+        - receiver: gmail-alerts
+          matchers:
+            - alertname=~"ApplicationPodNotReady|ApplicationContainerRestarts"
+
+    receivers:
+      - name: 'null'
+
+      - name: gmail-alerts
+        email_configs:
+          - to: 'nachocastronuovo@gmail.com'
+            send_resolved: true
